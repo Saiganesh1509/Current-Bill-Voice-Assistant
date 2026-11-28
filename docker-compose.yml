@@ -1,0 +1,13 @@
+
+services:
+  current-saathi:
+    build: .
+    container_name: current-saathi
+    ports:
+      - "5000:5000"
+    volumes:
+      - bill_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  bill_data:

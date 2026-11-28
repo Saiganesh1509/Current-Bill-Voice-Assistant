@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurrentSaathi | Voice Bill Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #12213a;
+            --blue: #2563eb;
+            --light: #f3f6fb;
+            --green: #12805c;
+            --muted: #718096;
+            --border: #e5eaf2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--light);
+            color: var(--navy);
+            font-family: "DM Sans", "Noto Sans Telugu",
+                         "Noto Sans Devanagari", sans-serif;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 17px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand span { color: var(--blue); }
+
+        .tag {
+            color: var(--green);
+            background: #e8f7ef;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            font-size: clamp(27px, 5vw, 39px);
+            margin: 10px 0;
+            letter-spacing: -1.5px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(20, 40, 80, .04);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 13px;
+            margin: 18px 0 8px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            background: white;
+            color: var(--navy);
+            outline-color: var(--blue);
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 13px 17px;
+            transition: .2s;
+        }
+
+        button:hover { transform: translateY(-1px); }
+
+        button:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        .primary {
+            width: 100%;
+            background: var(--blue);
+            color: white;
+            margin-top: 13px;
+        }
+
+        .voice-area {
+            text-align: center;
+            padding: 24px 0 12px;
+        }
+
+        .mic {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: #eaf1ff;
+            color: var(--blue);
+            font-size: 32px;
+            border: 2px solid #d6e4ff;
+        }
+
+        .mic.listening {
+            background: #fee2e2;
+            color: #dc2626;
+            animation: pulse 1.3s infinite;
+        }
+
+        @keyframes pulse {
+            50% { box-shadow: 0 0 0 12px rgba(220,38,38,.12); }
+        }
+
+        .voice-area p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .examples {
+            background: #f5f8ff;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 2;
+            margin-top: 15px;
+        }
+
+        .result {
+            display: none;
+            margin-top: 22px;
+        }
+
+        .bill-amount {
+            font-size: 35px;
+            font-weight: 800;
+            color: var(--blue);
+            margin: 10px 0;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .bill-row span:first-child { color: var(--muted); }
+        .bill-row span:last-child { font-weight: 700; }
+
+        .status {
+            color: #b45309;
+            background: #fff7ed;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .paid {
+            color: var(--green);
+            background: #e8f7ef;
+        }
+
+        .pay {
+            background: var(--green);
+            color: white;
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 14px;
+        }
+
+        .error { background: #fff1f2; color: #be123c; }
+        .success { background: #ecfdf5; color: #047857; }
+
+        .note {
+            margin-top: 22px;
+            padding: 13px;
+            background: #fff8e7;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #805b17;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media(max-width: 700px) {
+            .layout { grid-template-columns: 1fr; }
+            header { padding: 15px 5%; }
+            main { margin-top: 22px; }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <div class="brand">Current<span>Saathi.</span></div>
+    <div class="tag">VOICE POWERED • DEMO</div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="tag">ELECTRICITY BILL ASSISTANT</div>
+        <h1>Your electricity bill, made simple.</h1>
+        <p>Speak in your language. Check your bill. Understand your payment status.</p>
+    </section>
+
+    <div class="layout">
+        <section class="card">
+            <h2>🎙️ Talk to CurrentSaathi</h2>
+
+            <label for="language">Choose your language</label>
+            <select id="language">
+                <option value="te-IN">తెలుగు (Telugu)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="en-IN">English</option>
+            </select>
+
+            <div class="voice-area">
+                <button class="mic" id="micButton"
+                        aria-label="Start voice input"
+                        onclick="startListening()">🎤</button>
+                <p id="voiceStatus">Tap the microphone and speak</p>
+            </div>
+
+            <div class="examples">
+                <strong>Try saying:</strong><br>
+                "నా కరెంట్ బిల్ ఎంత?"<br>
+                "मेरा बिजली बिल कितना है?"<br>
+                "What is my electricity bill?"
+            </div>
+
+            <label for="consumerNumber">Consumer number</label>
+            <input id="consumerNumber" type="text"
+                   inputmode="numeric" maxlength="10"
+                   placeholder="Enter your 10-digit consumer number">
+
+            <button class="primary" onclick="checkBill()">
+                Check My Electricity Bill →
+            </button>
+
+            <div id="message" class="message" role="status"
+                 aria-live="polite">
+                Demo consumer numbers: 1234567890, 9876543210, 4567891230
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>⚡ Your Bill Details</h2>
+            <p style="color:#718096;font-size:13px">
+                Your bill information will appear here.
+            </p>
+
+            <div id="emptyState" style="text-align:center;padding:45px 10px">
+                <div style="font-size:48px">🧾</div>
+                <p style="color:#718096">No bill loaded yet</p>
+                <p style="font-size:12px;color:#718096">
+                    Enter your consumer number or use voice input.
+                </p>
+            </div>
+
+            <div id="billResult" class="result">
+                <div style="font-size:12px;color:#718096">
+                    CURRENT BILL AMOUNT
+                </div>
+                <div class="bill-amount" id="amount">₹0</div>
+
+                <div class="bill-row">
+                    <span>Customer</span>
+                    <span id="customer"></span>
+                </div>
+                <div class="bill-row">
+                    <span>Consumer number</span>
+                    <span id="consumer"></span>
+                </div>
+                <div class="bill-row">
+                    <span>Billing month</span>
+                    <span id="month"></span>
+                </div>
+                <div class="bill-row">
+                    <span>Due date</span>
+                    <span id="dueDate"></span>
+                </div>
+                <div class="bill-row">
+                    <span>Payment status</span>
+                    <span id="paymentStatus"></span>
+                </div>
+
+                <button class="pay" id="payButton"
+                        onclick="payBill()">
+                    Confirm Demo Payment
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <div class="note">
+        <strong>Demo notice:</strong> This prototype uses fictional sample
+        electricity bill records. Payments are simulated. It is not connected
+        to an electricity board or a real payment service.
+    </div>
+</main>
+
+<footer>
+    Built for Bharat • CurrentSaathi • Accessible public services
+</footer>
+
+<script>
+    const language = document.getElementById("language");
+    const numberInput = document.getElementById("consumerNumber");
+    const message = document.getElementById("message");
+
+    let currentBill = null;
+    let recognition = null;
+
+    const translations = {
+        "te-IN": {
+            found: "మీ విద్యుత్ బిల్లు వివరాలు ఇవిగో.",
+            missing: "వినియోగదారుని నంబర్ కనుగొనబడలేదు.",
+            listening: "వింటున్నాను... మాట్లాడండి.",
+            paid: "బిల్లు ఇప్పటికే చెల్లించబడింది.",
+            success: "డెమో చెల్లింపు విజయవంతమైంది."
+        },
+        "hi-IN": {
+            found: "आपके बिजली बिल का विवरण यहाँ है।",
+            missing: "उपभोक्ता नंबर नहीं मिला।",
+            listening: "सुन रहा हूँ... बोलिए।",
+            paid: "बिल का भुगतान पहले ही हो चुका है।",
+            success: "डेमो भुगतान सफल रहा।"
+        },
+        "en-IN": {
+            found: "Here are your electricity bill details.",
+            missing: "Consumer number not found.",
+            listening: "Listening... Please speak.",
+            paid: "This bill has already been paid.",
+            success: "Demo payment successful."
+        }
+    };
+
+    function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = language.value;
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function showMessage(text, type = "") {
+        message.textContent = text;
+        message.className = "message " + type;
+    }
+
+    function startListening() {
+        const SpeechRecognition =
+            window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            showMessage(
+                "Voice recognition is unavailable in this browser. " +
+                "Please enter your consumer number manually.",
+                "error"
+            );
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = language.value;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        const mic = document.getElementById("micButton");
+        const voiceStatus = document.getElementById("voiceStatus");
+
+        recognition.onstart = () => {
+            mic.classList.add("listening");
+            voiceStatus.textContent = translations[language.value].listening;
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            voiceStatus.textContent = transcript;
+
+            const digits = transcript.replace(/\D/g, "");
+            if (digits.length === 10) {
+                numberInput.value = digits;
+                checkBill();
+            } else {
+                showMessage(
+                    "I heard: " + transcript +
+                    ". Please say your 10-digit consumer number, " +
+                    "or enter it below.",
+                    ""
+                );
+            }
+        };
+
+        recognition.onerror = () => {
+            showMessage(
+                "I could not understand that. Please try again or type your number.",
+                "error"
+            );
+            voiceStatus.textContent = "Try again";
+        };
+
+        recognition.onend = () => {
+            mic.classList.remove("listening");
+        };
+
+        recognition.start();
+    }
+
+    async function checkBill() {
+        const number = numberInput.value.trim();
+
+        if (!/^\d{10}$/.test(number)) {
+            showMessage("Please enter a valid 10-digit consumer number.", "error");
+            return;
+        }
+
+        showMessage("Checking your bill...", "");
+
+        try {
+            const response = await fetch(
+                "/api/bill/" + encodeURIComponent(number)
+            );
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                currentBill = null;
+                document.getElementById("billResult").style.display = "none";
+                document.getElementById("emptyState").style.display = "block";
+                showMessage(translations[language.value].missing, "error");
+                speak(translations[language.value].missing);
+                return;
+            }
+
+            currentBill = data.bill;
+
+            document.getElementById("emptyState").style.display = "none";
+            document.getElementById("billResult").style.display = "block";
+
+            document.getElementById("amount").textContent =
+                "₹" + Number(currentBill.amount).toLocaleString("en-IN");
+
+            document.getElementById("customer").textContent =
+                currentBill.customer_name;
+            document.getElementById("consumer").textContent =
+                currentBill.consumer_number;
+            document.getElementById("month").textContent =
+                currentBill.billing_month;
+            document.getElementById("dueDate").textContent =
+                currentBill.due_date;
+
+            const status = document.getElementById("paymentStatus");
+            status.textContent = currentBill.status;
+            status.className = currentBill.status === "Paid"
+                ? "paid" : "status";
+
+            const payButton = document.getElementById("payButton");
+            payButton.disabled = currentBill.status === "Paid";
+            payButton.textContent = currentBill.status === "Paid"
+                ? "Already Paid" : "Confirm Demo Payment";
+
+            showMessage(translations[language.value].found, "success");
+
+            const spokenAmount =
+                Number(currentBill.amount).toLocaleString("en-IN");
+
+            speak(
+                translations[language.value].found +
+                " Amount: " + spokenAmount +
+                " rupees. Due date: " + currentBill.due_date +
+                ". Payment status: " + currentBill.status
+            );
+
+        } catch (error) {
+            showMessage("Unable to connect. Please try again.", "error");
+        }
+    }
+
+    async function payBill() {
+        if (!currentBill) return;
+
+        const confirmed = window.confirm(
+            "This is a simulated payment.\n\n" +
+            "Amount: ₹" + currentBill.amount +
+            "\n\nDo you want to continue?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch("/api/pay", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    consumer_number: currentBill.consumer_number
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                showMessage(data.message || "Payment could not be completed.", "error");
+                return;
+            }
+
+            showMessage(
+                data.message + ". Transaction ID: " + data.transaction_id,
+                "success"
+            );
+
+            speak(translations[language.value].success);
+            await checkBill();
+
+        } catch (error) {
+            showMessage("Payment service unavailable. Please retry.", "error");
+        }
+    }
+</script>
+</body>
+</html>
